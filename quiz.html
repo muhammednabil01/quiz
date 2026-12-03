@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أسئلة قصة: معًا نتحدث ونتشارك</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e5;--card:#fffdf8;--ink:#17325c;--muted:#5b6b86;--accent:#2f7de1;--ok:#1f9d55;--okbg:#dff5e7;--bad:#d64545;--badbg:#fde4e4;--line:#f0d9a8;--pink:#ff7fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13203a;--card:#1b2b4b;--ink:#f4efe3;--muted:#aab6cf;--accent:#6aa8ff;--ok:#5fd68a;--okbg:#1d4030;--bad:#ff8c8c;--badbg:#4a2630;--line:#38507d;--pink:#ff8db3}}
+:root[data-theme="dark"]{--bg:#13203a;--card:#1b2b4b;--ink:#f4efe3;--muted:#aab6cf;--accent:#6aa8ff;--ok:#5fd68a;--okbg:#1d4030;--bad:#ff8c8c;--badbg:#4a2630;--line:#38507d;--pink:#ff8db3}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",Tahoma,Arial,sans-serif;line-height:1.7;min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.7rem;font-weight:900;margin:8px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 0 18px}
+.bar{display:flex;gap:6px;margin-bottom:16px}
+.bar i{flex:1;height:10px;border-radius:6px;background:var(--line)}
+.bar i.on{background:var(--pink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 18px}
+.q{font-size:1.3rem;font-weight:700;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:right;font:inherit;font-size:1.1rem;font-weight:500;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.btn{font:inherit;font-weight:700;font-size:1.1rem;color:#fff;background:var(--accent);border:0;border-radius:14px;padding:11px 26px;margin-top:16px;cursor:pointer}
+.end{text-align:center}
+.score{font-size:3rem;font-weight:900;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>معًا نتحدث ونتشارك</h1>
+<p class="sub">أسئلة عن قصة آدم</p>
+<div class="bar" id="bar"></div>
+<div class="card" id="card" aria-live="polite"></div>
+</main>
+<script>
+var Q=[
+{q:"ما اسم الطفل في القصة؟",o:["يوسف","آدم","عمر"],a:1,r:"اسمه آدم، وكان يحب اللعب وحده."},
+{q:"لماذا لم يستطع آدم اللعب مع أصدقائه في البداية؟",o:["لأنه لا يحب الألعاب","لأن أصدقاءه رفضوا اللعب معه","لأنه لم يستطع تكوين جملة يطلب بها المشاركة"],a:2,r:"فظل ينظر إليهم دون أن يتحدث."},
+{q:"كيف ساعدت أخصائية التخاطب آدم؟",o:["علّمته كلمات بسيطة مثل: «ممكن ألعب؟» و«من فضلك» و«شكرًا»","أخذت منه اللعبة","طلبت منه أن يلعب وحده"],a:0,r:"اقتربت منه بلطف وعلّمته الكلمات خطوة بخطوة."},
+{q:"ماذا قال آدم لأصدقائه في اليوم التالي؟",o:["«لا أريد اللعب»","«هل يمكنني اللعب معكم؟»","«أعطوني السيارة»"],a:1,r:"فرح أصدقاؤه كثيرًا وسمحوا له بالمشاركة."}
+];
+var i=0,score=0,card=document.getElementById("card"),bar=document.getElementById("bar");
+function drawBar(){bar.innerHTML="";for(var k=0;k<Q.length;k++){var s=document.createElement("i");if(k<=i)s.className="on";bar.appendChild(s)}}
+function show(){
+  drawBar();
+  var d=Q[i];card.innerHTML="";
+  var h=document.createElement("p");h.className="q";h.textContent="السؤال "+(i+1)+" من "+Q.length+": "+d.q;card.appendChild(h);
+  var fb=document.createElement("div");
+  var btns=[];
+  d.o.forEach(function(t,k){
+    var b=document.createElement("button");b.className="opt";b.textContent=t;
+    b.onclick=function(){
+      btns.forEach(function(x){x.disabled=true});
+      var right=k===d.a;
+      if(right){score++;b.classList.add("ok")}else{b.classList.add("bad");btns[d.a].classList.add("ok")}
+      fb.className="fb "+(right?"ok":"bad");
+      fb.textContent=(right?"أحسنت! إجابة صحيحة. ":"حاول مرة أخرى في السؤال القادم. ")+d.r;
+      var n=document.createElement("button");n.className="btn";n.textContent=i<Q.length-1?"السؤال التالي":"شاهد النتيجة";
+      n.onclick=function(){i++;i<Q.length?show():end()};
+      card.appendChild(n);n.focus();
+    };
+    btns.push(b);card.appendChild(b);
+  });
+  card.appendChild(fb);
+}
+function end(){
+  bar.innerHTML="";for(var k=0;k<Q.length;k++){var s=document.createElement("i");s.className="on";bar.appendChild(s)}
+  var m=score===Q.length?"ممتاز! أنت بطل في الحكاية 🌟":score>=2?"أحسنت! حاول مرة أخرى لتحصل على الدرجة الكاملة":"لا بأس، اقرأ القصة مرة أخرى وجرّب من جديد";
+  card.innerHTML='<div class="end"><p class="score">'+score+' / '+Q.length+'</p><p class="q">'+m+'</p><button class="btn" id="again">ابدأ من جديد</button></div>';
+  document.getElementById("again").onclick=function(){i=0;score=0;show()};
+}
+show();
+</script>
+</body>
+</html>
